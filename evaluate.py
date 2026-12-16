@@ -16,6 +16,7 @@ Results -> results/eval_cases.csv and results/summary.md
 import argparse
 import csv
 import json
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -71,9 +72,12 @@ def pmids_exist(pmids):
 
 
 # ---------------------------------------------------------------- runs
-def evaluate_cases(cases):
-    rows = []
-    for case in cases:
+def evaluate_cases(cases, pause=0.0):
+    """pause = seconds to wait between cases, so free-tier rate limits (tokens/minute) can refill."""
+    rows, error_log = [], []
+    for i, case in enumerate(cases):
+        if i and pause:
+            time.sleep(pause)
         image = str(ROOT / case["image_file"]) if case.get("image_file") else None
         if image and not Path(image).exists():
             print(f"  ! missing {case['image_file']} - run scripts/download_samples.py; skipping image")
@@ -82,6 +86,7 @@ def evaluate_cases(cases):
 
         # multi-agent
         state = run_assistant(case["symptoms"], image, case["labs"])
+        error_log += [{"case": case["id"], "system": "multi-agent", **e} for e in state.get("errors", [])]
         lab_table = (state.get("lab_result") or {}).get("table", [])
         evidence = (state.get("research_result") or {}).get("evidence", [])
         m = state["metrics"]
@@ -99,6 +104,8 @@ def evaluate_cases(cases):
 
         # single-agent baseline
         base = run_baseline(case["symptoms"], image, case["labs"])
+        if "error" in base:
+            error_log.append({"case": case["id"], "system": "single-agent", "error": base["error"][:300]})
         bm = base["metrics"]
         rows.append({
             "case": case["id"], "system": "single-agent",
@@ -111,7 +118,7 @@ def evaluate_cases(cases):
             "latency_s": bm["latency_s"], "tokens": bm["total_tokens"], "llm_calls": bm["llm_calls"],
             "tool_success": None, "errors": int("error" in base),
         })
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows), error_log
 
 
 def evaluate_images(n):
@@ -160,14 +167,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--images", type=int, default=0, help="also compute image F1 on N labelled images")
     parser.add_argument("--cases", default="data/synthetic_cases.json")
+    parser.add_argument("--pause", type=float, default=20, help="seconds between cases (free-tier rate limits)")
     args = parser.parse_args()
 
     cases = json.loads((ROOT / args.cases).read_text(encoding="utf-8"))
-    df = evaluate_cases(cases)
+    df, error_log = evaluate_cases(cases, pause=args.pause)
     image_f1 = evaluate_images(args.images) if args.images else None
 
     RESULTS.mkdir(exist_ok=True)
     df.to_csv(RESULTS / "eval_cases.csv", index=False)
+    (RESULTS / "errors.json").write_text(json.dumps(error_log, indent=1, default=str), encoding="utf-8")
     summary = summarise(df, image_f1)
     (RESULTS / "summary.md").write_text(summary, encoding="utf-8")
     print("\n" + summary.split("## Per case")[0])

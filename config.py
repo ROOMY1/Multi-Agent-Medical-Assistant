@@ -26,6 +26,8 @@ ollama_url = os.getenv("OLLAMA_URL", "http://localhost:11434/v1")
 # ---------------------------------------------------------------- models
 # Change these in .env if a model name changes (free models change often).
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+# Extra free Groq models: each one has its OWN rate limit, so they are a cheap fallback
+GROQ_FALLBACK_MODELS = [m.strip() for m in os.getenv("GROQ_FALLBACK_MODELS", "openai/gpt-oss-20b").split(",") if m.strip()]
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openrouter/free")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "")  # e.g. "qwen3:8b" ; empty = not used
@@ -54,6 +56,9 @@ def build_text_providers():
         providers.append(("groq", make_client(GROQ_API_KEY, groq_url), GROQ_MODEL))
     if GEMINI_API_KEY:
         providers.append(("gemini", make_client(GEMINI_API_KEY, gemini_url), GEMINI_MODEL))
+    if GROQ_API_KEY:
+        for model in GROQ_FALLBACK_MODELS:
+            providers.append((f"groq:{model.split('/')[-1]}", make_client(GROQ_API_KEY, groq_url), model))
     if OPENROUTER_API_KEY:
         providers.append(("openrouter", make_client(OPENROUTER_API_KEY, openrouter_url), OPENROUTER_MODEL))
     if OLLAMA_MODEL:

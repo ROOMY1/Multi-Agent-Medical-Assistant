@@ -81,6 +81,16 @@ def _build_messages(system, user, image_b64=None, mime="image/png"):
     return [{"role": "system", "content": system}, {"role": "user", "content": user_content}]
 
 
+def _wait_seconds(error_text: str, status, attempt: int) -> float:
+    """How long to wait before retrying. Rate-limit errors often say 'try again in 7.5s'."""
+    match = re.search(r"try again in (?:(\d+)m)?([\d.]+)(ms|s)", error_text)
+    if match:
+        minutes = int(match.group(1) or 0)
+        value = float(match.group(2)) / (1000 if match.group(3) == "ms" else 1)
+        return min(minutes * 60 + value + 0.5, 30)
+    return (6 if status in (429, 503) else 1.5) * (attempt + 1)
+
+
 # ---------------------------------------------------------------- main API
 def call_llm(task, system, user, json_mode=True, image_b64=None, mime="image/png",
              retries=2, temperature=0.2):
@@ -129,13 +139,13 @@ def call_llm(task, system, user, json_mode=True, image_b64=None, mime="image/png
                 status = getattr(error, "status_code", None)
                 print(f"[llm] {task}: {name} attempt {attempt + 1} failed "
                       f"({status or type(error).__name__}): {str(error)[:160]}")
-                # Some free models don't support response_format -> next try without it
-                if "response_format" in str(error):
+                # Some free models don't support response_format (or fail to follow it) -> retry without it
+                if "response_format" in str(error) or "failed to generate json" in str(error).lower():
                     use_json_format = False
                     continue
-                if status in (400, 401, 403, 404) or "timed out" in str(error).lower():
-                    break                              # wrong key / model / too slow: go to next provider
-                wait = 8 if status == 429 else 1.5     # 429 = rate limit -> wait longer
-                time.sleep(wait * (attempt + 1))
+                text = str(error).lower()
+                if status in (400, 401, 403, 404) or "timed out" in text or "per day" in text:
+                    break                              # wrong key / model / too slow / daily quota: next provider
+                time.sleep(_wait_seconds(text, status, attempt))
 
     raise RuntimeError(f"All LLM providers failed. Last error: {last_error}")
