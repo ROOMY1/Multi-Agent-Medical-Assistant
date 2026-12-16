@@ -1,0 +1,15 @@
+# secrets - NEVER commit API keys
+.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# downloaded data / caches
+data/*.npz
+data/cache/*.json
+data/labeled_images/
+models/*.pt
+.gradio/
