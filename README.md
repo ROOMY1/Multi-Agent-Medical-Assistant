@@ -1,7 +1,7 @@
 # 🩺 Multi-Agent Intelligent Medical Assistant (Educational)
 
 **Professional Training AI 2 — Project 01 (Agentic AI series)**
-Student: Abdelrahman Islam · Arab Academy
+Student: Abdelrahman Islam · Reg. No. 231012862 · Arab Academy
 
 > ⚠️ **Educational prototype — NOT a medical diagnosis.** Uses public (MedMNIST) and synthetic data only.
 > Image and clinical datasets are **not paired**: every test case is an explicitly labelled *synthetic scenario*.
