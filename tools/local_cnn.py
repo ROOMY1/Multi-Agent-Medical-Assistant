@@ -81,7 +81,7 @@ def predict_with_gradcam(image_path: str, out_path: str | None = None, model=Non
     x = preprocess(image_path)
 
     activations, gradients = {}, {}
-    last_conv = model.features[-3]
+    last_conv = model.features[-1]   # output of the last conv block (after ReLU)
     h1 = last_conv.register_forward_hook(lambda m, i, o: activations.update(a=o))
     h2 = last_conv.register_full_backward_hook(lambda m, gi, go: gradients.update(g=go[0]))
 
