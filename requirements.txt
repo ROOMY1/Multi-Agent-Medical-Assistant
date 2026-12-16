@@ -1,0 +1,15 @@
+openai
+python-dotenv
+gradio
+langgraph
+pandas
+requests
+pypdf
+reportlab
+tabulate
+pillow
+numpy
+medmnist
+# optional (local CNN + Grad-CAM):
+torch
+torchvision
