@@ -1,0 +1,24 @@
+test,aliases,unit,low,high
+WBC,white blood cells|leukocytes|wbc count,10^9/L,4.0,11.0
+Neutrophils,neut|neutrophil count,10^9/L,1.8,7.5
+Lymphocytes,lymph|lymphocyte count,10^9/L,1.0,4.0
+Hemoglobin,hb|hgb|haemoglobin,g/dL,12.0,17.5
+Platelets,plt|platelet count,10^9/L,150,450
+CRP,c-reactive protein,mg/L,0,5
+Procalcitonin,pct,ng/mL,0,0.5
+ESR,erythrocyte sedimentation rate,mm/hr,0,20
+Glucose,fasting glucose|blood sugar,mg/dL,70,100
+HbA1c,a1c|glycated hemoglobin,%,4.0,5.6
+Creatinine,creat|serum creatinine,mg/dL,0.6,1.3
+Urea,bun|blood urea nitrogen,mg/dL,7,20
+Sodium,na,mmol/L,135,145
+Potassium,k,mmol/L,3.5,5.1
+ALT,sgpt|alanine aminotransferase,U/L,7,56
+AST,sgot|aspartate aminotransferase,U/L,10,40
+Bilirubin,total bilirubin,mg/dL,0.1,1.2
+Albumin,alb,g/dL,3.5,5.0
+Troponin,troponin i|ctni,ng/mL,0,0.04
+D-dimer,d dimer,ug/mL FEU,0,0.5
+TSH,thyroid stimulating hormone,mIU/L,0.4,4.0
+Ferritin,ferr,ng/mL,20,250
+Lactate,lactic acid,mmol/L,0.5,2.2
